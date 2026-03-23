@@ -128,6 +128,115 @@ describe('LoginComponent (US-001)', () => {
     });
   });
 
+  // US-002: Login Failure with Invalid Credentials
+  describe('US-002 – login failure with invalid credentials', () => {
+    // US-002-AC01: Submitting invalid credentials does NOT redirect the user
+    describe('AC01 – no redirect on invalid credentials', () => {
+      it('should NOT call router.navigate when login fails', async () => {
+        loginMock.mockRejectedValue(new Error('Invalid credentials'));
+        const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+
+        component.email = 'wrong@example.com';
+        component.password = 'wrongpassword';
+        await component.onSubmit();
+
+        expect(navigateSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    // US-002-AC02: An inline error message is displayed on the form
+    describe('AC02 – inline error message is displayed', () => {
+      it('should set errorMessage to "Invalid email or password" on failed login', async () => {
+        loginMock.mockRejectedValue(new Error('Invalid credentials'));
+
+        component.email = 'wrong@example.com';
+        component.password = 'wrongpassword';
+        await component.onSubmit();
+
+        expect(component.errorMessage).toBe('Invalid email or password');
+      });
+
+      it('should render the error message in the DOM after a failed login', async () => {
+        loginMock.mockRejectedValue(new Error('Invalid credentials'));
+
+        component.email = 'wrong@example.com';
+        component.password = 'wrongpassword';
+        await component.onSubmit();
+        fixture.detectChanges();
+
+        const errorEl = fixture.debugElement.query(By.css('p'));
+        expect(errorEl).not.toBeNull();
+        expect(errorEl.nativeElement.textContent).toContain('Invalid email or password');
+      });
+    });
+
+    // US-002-AC03: The password field is cleared after a failed attempt
+    describe('AC03 – password field is cleared after failure', () => {
+      it('should clear the password field after a failed login attempt', async () => {
+        loginMock.mockRejectedValue(new Error('Invalid credentials'));
+
+        component.email = 'wrong@example.com';
+        component.password = 'wrongpassword';
+        await component.onSubmit();
+
+        expect(component.password).toBe('');
+      });
+    });
+
+    // US-002-AC04: The error message disappears when the user starts typing again
+    describe('AC04 – error message clears on input change', () => {
+      it('should clear errorMessage when the user changes the email input', async () => {
+        loginMock.mockRejectedValue(new Error('Invalid credentials'));
+
+        component.email = 'wrong@example.com';
+        component.password = 'wrongpassword';
+        await component.onSubmit();
+
+        expect(component.errorMessage).toBeTruthy();
+
+        component.email = 'new@example.com';
+        component.onInputChange();
+
+        expect(component.errorMessage).toBe('');
+      });
+
+      it('should clear errorMessage when the user changes the password input', async () => {
+        loginMock.mockRejectedValue(new Error('Invalid credentials'));
+
+        component.email = 'wrong@example.com';
+        component.password = 'wrongpassword';
+        await component.onSubmit();
+
+        expect(component.errorMessage).toBeTruthy();
+
+        component.password = 'newpassword';
+        component.onInputChange();
+
+        expect(component.errorMessage).toBe('');
+      });
+
+      it('should not render the error paragraph after input change clears the message', async () => {
+        loginMock.mockRejectedValue(new Error('Invalid credentials'));
+
+        component.email = 'wrong@example.com';
+        component.password = 'wrongpassword';
+        await component.onSubmit();
+        fixture.detectChanges();
+
+        // Error visible
+        expect(fixture.debugElement.query(By.css('p'))).not.toBeNull();
+
+        // User starts typing
+        component.email = 'corrected@example.com';
+        component.onInputChange();
+        fixture.detectChanges();
+
+        // Error gone
+        expect(fixture.debugElement.query(By.css('p'))).toBeNull();
+      });
+    });
+  });
+
   // US-001-AC04: Login button shows loading state while request is in progress
   describe('AC04 – loading state on submit button', () => {
     it('should set isLoading to true while awaiting login', async () => {
