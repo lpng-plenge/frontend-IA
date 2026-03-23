@@ -20,12 +20,12 @@
     },
     {
       "use_case_id": "US-003",
-      "status": "pending",
-      "attempt_count": 0,
-      "last_agent_exit_code": null,
+      "status": "completed",
+      "attempt_count": 1,
+      "last_agent_exit_code": 0,
       "quality_checks": [],
       "last_error_summary": "",
-      "updated_at": "2026-03-23T22:44:13.617Z"
+      "updated_at": "2026-03-23T23:24:49.739Z"
     }
   ]
 }
